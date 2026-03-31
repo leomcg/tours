@@ -1,11 +1,51 @@
-import React, { useState, useEffect } from 'react'
-import Loading from './Loading'
-import Tours from './Tours'
+import React, { useState, useEffect } from "react";
+import Loading from "./Loading";
+import Tours from "./Tours";
 // ATTENTION!!!!!!!!!!
 // I SWITCHED TO PERMANENT DOMAIN
-const url = 'https://course-api.com/react-tours-project'
+const url = "/react-tours-project";
+
 function App() {
-  return <h2>Tours Project Setup</h2>
+  const [loading, setLoading] = useState(true);
+  const [tours, setTours] = useState([]);
+
+  function handleRemoveTour(id) {
+    setTours((tours) => tours.filter((tour) => tour.id != id));
+  }
+
+  async function fetchTours() {
+    setLoading(true);
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      setTours(data);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    fetchTours();
+  }, []);
+
+  return (
+    <main>
+      {loading && <Loading />}
+      {!loading && tours.length && (
+        <Tours tours={tours} onRemoveTour={handleRemoveTour} />
+      )}
+      {!loading && !tours.length && (
+        <div className="title">
+          <h2>no tours left</h2>
+          <button className="btn" onClick={fetchTours}>
+            refresh
+          </button>
+        </div>
+      )}
+    </main>
+  );
 }
 
-export default App
+export default App;
